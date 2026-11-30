@@ -1,3 +1,5 @@
+import 'exceptions.dart';
+
 abstract class Produk {
   final String kode;
   String nama;
@@ -5,6 +7,8 @@ abstract class Produk {
   double _harga;
   int _stok;
   bool tersedia;
+  String? catatan; // tidak semua produk punya catatan
+  DateTime? waktuRestockTerakhir; // null sampai produk pernah direstok
 
   Produk(this.kode, this.nama, this.kategori, this._harga, this._stok)
       : tersedia = _stok > 0;
@@ -35,7 +39,18 @@ abstract class Produk {
   void tambahStok(int jumlah, [String? catatan]) {
     _stok += jumlah;
     tersedia = _stok > 0;
-    if (catatan != null) print('Catatan restok: $catatan');
+    waktuRestockTerakhir = DateTime.now();
+    if (catatan != null) this.catatan = catatan;
+  }
+
+  void kurangiStok(int jumlah) {
+    if (jumlah > _stok) {
+      throw StokTidakCukupException(
+        'Stok $nama tidak cukup (tersedia: $_stok, diminta: $jumlah)',
+      );
+    }
+    _stok -= jumlah;
+    tersedia = _stok > 0;
   }
 
   void aturDiskon({required double persen, String? alasan}) {

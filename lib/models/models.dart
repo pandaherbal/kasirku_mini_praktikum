@@ -1,5 +1,6 @@
 export 'bisa_dicetak.dart';
 export 'diskon_mixin.dart';
+export 'exceptions.dart';
 export 'item_transaksi.dart';
 export 'kasir.dart';
 export 'keranjang.dart';

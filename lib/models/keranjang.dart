@@ -1,3 +1,4 @@
+import 'exceptions.dart';
 import 'produk.dart';
 import 'transaksi.dart';
 
@@ -20,9 +21,22 @@ class Keranjang {
   }
 
   Transaksi checkout() {
+    if (isi.isEmpty) {
+      throw KeranjangKosongException(
+        'Keranjang masih kosong, tidak bisa checkout',
+      );
+    }
+    for (final produk in isi) {
+      final jumlah = jumlahPerProduk[produk.kode] ?? 0;
+      if (jumlah > produk.stok) {
+        throw StokTidakCukupException('Stok ${produk.nama} tidak cukup');
+      }
+    }
     final transaksi = Transaksi('TRX${DateTime.now().millisecondsSinceEpoch}');
     for (final produk in isi) {
-      transaksi.tambahItem(produk, jumlahPerProduk[produk.kode] ?? 0);
+      final jumlah = jumlahPerProduk[produk.kode] ?? 0;
+      produk.kurangiStok(jumlah);
+      transaksi.tambahItem(produk, jumlah);
     }
     kosongkan();
     return transaksi;
